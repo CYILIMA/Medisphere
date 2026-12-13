@@ -73,7 +73,12 @@
     <section class="ora-chat" aria-label="Chat with ORA">
         <div class="ora-panel" id="ora-panel" hidden>
             <div class="ora-panel-header">
-                <div><span class="ora-name">ORA</span><span class="ora-status">Here to help you find your next step</span></div>
+                <div class="ora-profile">
+                    @if ($oraAvatarPath)
+                        <img class="ora-avatar" src="{{ asset('storage/'.$oraAvatarPath) }}" alt="">
+                    @endif
+                    <div><span class="ora-name">ORA</span><span class="ora-status">Here to help you find your next step</span></div>
+                </div>
                 <button class="ora-close" type="button" aria-label="Close ORA chat" data-ora-close>&times;</button>
             </div>
             <div class="ora-messages" aria-live="polite" data-ora-messages>
@@ -87,7 +92,12 @@
             <p class="ora-disclaimer">ORA shares general information, not medical advice. In an emergency, contact local emergency services.</p>
         </div>
         <button class="ora-trigger" type="button" aria-expanded="false" aria-controls="ora-panel" data-ora-trigger>
-            <span class="ora-trigger-mark" aria-hidden="true">✦</span> Chat with ORA
+            @if ($oraAvatarPath)
+                <img class="ora-trigger-avatar" src="{{ asset('storage/'.$oraAvatarPath) }}" alt="">
+            @else
+                <span class="ora-trigger-mark" aria-hidden="true">✦</span>
+            @endif
+            Chat with ORA
         </button>
     </section>
 
@@ -108,6 +118,25 @@
                     <span class="brand-name">medi<span>sphere</span></span>
                 </a>
                 <p>Care, made more human. Find thoughtful health information and a clearer path to support.</p>
+                @if ($socialLinks->isNotEmpty())
+                    <ul class="footer-social" aria-label="MediSphere on social media">
+                        @if ($link = $socialLinks->get('facebook'))
+                            <li><a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="MediSphere on Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M22 12c0-5.5-4.5-10-10-10S2 6.5 2 12c0 5 3.7 9.1 8.4 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7C18.3 21.1 22 17 22 12Z"/></svg></a></li>
+                        @endif
+                        @if ($link = $socialLinks->get('instagram'))
+                            <li><a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="MediSphere on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg></a></li>
+                        @endif
+                        @if ($link = $socialLinks->get('x'))
+                            <li><a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="MediSphere on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.7 3h3.3l-7.2 8.2L22.3 21h-6.6l-5.2-6.1L4.6 21H1.3l7.7-8.8L1.5 3h6.8l4.7 5.5L17.7 3Zm-1.2 16h1.8L7.5 4.9H5.6L16.5 19Z"/></svg></a></li>
+                        @endif
+                        @if ($link = $socialLinks->get('youtube'))
+                            <li><a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="MediSphere on YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M22.5 7.4a2.8 2.8 0 0 0-2-2C18.7 5 12 5 12 5s-6.7 0-8.5.4a2.8 2.8 0 0 0-2 2C1 9.2 1 12 1 12s0 2.8.5 4.6a2.8 2.8 0 0 0 2 2C5.3 19 12 19 12 19s6.7 0 8.5-.4a2.8 2.8 0 0 0 2-2c.5-1.8.5-4.6.5-4.6s0-2.8-.5-4.6ZM9.8 15.1V8.9l5.7 3.1-5.7 3.1Z"/></svg></a></li>
+                        @endif
+                        @if ($link = $socialLinks->get('whatsapp'))
+                            <li><a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="MediSphere on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20Zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8.9-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.3 0-.5s-.6-1.4-.8-1.9c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.7 4.3 3.8.6.3 1.1.4 1.5.5.6.2 1.2.2 1.6.1.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .2-1.1-.1-.1-.2-.2-.4-.3Z"/></svg></a></li>
+                        @endif
+                    </ul>
+                @endif
             </div>
             <div class="footer-links">
                 <div>

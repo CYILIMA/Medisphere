@@ -133,4 +133,26 @@ return [
             'tone' => 'lilac',
         ],
     ],
+    'social_links' => [
+        'facebook' => [
+            'label' => 'Facebook',
+            'placeholder' => 'https://www.facebook.com/your-page',
+        ],
+        'instagram' => [
+            'label' => 'Instagram',
+            'placeholder' => 'https://www.instagram.com/your-profile',
+        ],
+        'x' => [
+            'label' => 'X (Twitter)',
+            'placeholder' => 'https://x.com/your-profile',
+        ],
+        'youtube' => [
+            'label' => 'YouTube',
+            'placeholder' => 'https://www.youtube.com/@your-channel',
+        ],
+        'whatsapp' => [
+            'label' => 'WhatsApp',
+            'placeholder' => 'https://wa.me/1234567890',
+        ],
+    ],
 ];

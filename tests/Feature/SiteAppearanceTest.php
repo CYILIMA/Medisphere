@@ -43,6 +43,7 @@ it('lets administrators upload images and displays them on the public specialty 
         ->assertOk()
         ->assertSeeText('Site appearance')
         ->assertSeeText('Website logo')
+        ->assertSeeText('ORA assistant avatar')
         ->assertSeeText('Homepage hero image')
         ->assertSeeText('Medicine specialty images')
         ->assertSeeText('Care service images')
@@ -138,6 +139,50 @@ it('lets administrators upload images and displays them on the public specialty 
     }
 });
 
+it('lets administrators upload and replace the ORA avatar shown in chat', function () {
+    Storage::fake('public');
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+    $this->put(route('admin.site-appearance.update'), [
+        'ora_avatar' => fakeAppearanceImage(128, 128, 'ora-avatar.png'),
+    ])->assertRedirect(route('admin.site-appearance.index'))
+        ->assertSessionHas('status', 'Site appearance updated.');
+
+    $avatar = SiteAsset::query()->where('asset_key', 'ora-avatar')->firstOrFail();
+
+    $this->assertTrue(Storage::disk('public')->exists($avatar->path));
+    $this->get(route('admin.site-appearance.index'))
+        ->assertOk()
+        ->assertSee(asset('storage/'.$avatar->path), false);
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('class="ora-avatar" src="'.asset('storage/'.$avatar->path).'"', false)
+        ->assertSee('class="ora-trigger-avatar" src="'.asset('storage/'.$avatar->path).'"', false);
+
+    $this->put(route('admin.site-appearance.update'), [
+        'ora_avatar' => fakeAppearanceImage(128, 128, 'replacement-ora-avatar.png'),
+    ])->assertRedirect(route('admin.site-appearance.index'));
+
+    $replacementAvatar = SiteAsset::query()->where('asset_key', 'ora-avatar')->firstOrFail();
+
+    $this->assertNotSame($avatar->path, $replacementAvatar->path);
+    $this->assertFalse(Storage::disk('public')->exists($avatar->path));
+    $this->assertTrue(Storage::disk('public')->exists($replacementAvatar->path));
+});
+
+it('rejects undersized ORA avatars without saving them', function () {
+    Storage::fake('public');
+
+    $this->actingAs(User::factory()->create(['is_admin' => true]))
+        ->put(route('admin.site-appearance.update'), [
+            'ora_avatar' => fakeAppearanceImage(48, 48, 'small-ora-avatar.png'),
+        ])
+        ->assertSessionHasErrors('ora_avatar');
+
+    $this->assertDatabaseCount('site_assets', 0);
+    $this->assertSame([], Storage::disk('public')->allFiles('site-assets'));
+});
+
 it('rejects undersized logo and specialty images without saving them', function () {
     Storage::fake('public');
     $this->actingAs(User::factory()->create(['is_admin' => true]))
@@ -155,4 +200,85 @@ it('rejects undersized logo and specialty images without saving them', function 
 
     $this->assertDatabaseCount('site_assets', 0);
     $this->assertSame([], Storage::disk('public')->allFiles('site-assets'));
+});
+
+it('lets administrators manage the social media links shown in the footer', function () {
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+    $this->get(route('admin.site-appearance.index'))
+        ->assertOk()
+        ->assertSeeText('Social media links')
+        ->assertSeeText('Facebook')
+        ->assertSeeText('Instagram')
+        ->assertSeeText('X (Twitter)')
+        ->assertSeeText('YouTube')
+        ->assertSeeText('WhatsApp');
+
+    $links = [
+        'facebook' => 'https://www.facebook.com/medisphere',
+        'instagram' => 'https://www.instagram.com/medisphere',
+        'x' => 'https://x.com/medisphere',
+        'youtube' => 'https://www.youtube.com/@medisphere',
+        'whatsapp' => 'https://wa.me/15551234567',
+    ];
+
+    $this->put(route('admin.site-appearance.update'), [
+        'social_facebook' => $links['facebook'],
+        'social_instagram' => $links['instagram'],
+        'social_x' => $links['x'],
+        'social_youtube' => $links['youtube'],
+        'social_whatsapp' => $links['whatsapp'],
+    ])->assertRedirect(route('admin.site-appearance.index'))
+        ->assertSessionHas('status', 'Site appearance updated.');
+
+    foreach ($links as $slug => $url) {
+        $this->assertDatabaseHas('site_settings', [
+            'setting_key' => 'social-'.$slug,
+            'value' => $url,
+        ]);
+    }
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('footer-social', false)
+        ->assertSee('aria-label="MediSphere on Facebook"', false)
+        ->assertSee('aria-label="MediSphere on Instagram"', false)
+        ->assertSee('aria-label="MediSphere on X"', false)
+        ->assertSee('aria-label="MediSphere on YouTube"', false)
+        ->assertSee('aria-label="MediSphere on WhatsApp"', false)
+        ->assertSee('href="'.$links['facebook'].'"', false)
+        ->assertSee('href="'.$links['whatsapp'].'"', false);
+
+    $this->put(route('admin.site-appearance.update'), [
+        'social_facebook' => '',
+        'social_instagram' => $links['instagram'],
+        'social_x' => '',
+        'social_youtube' => '',
+        'social_whatsapp' => '',
+    ])->assertRedirect(route('admin.site-appearance.index'));
+
+    $this->assertDatabaseMissing('site_settings', ['setting_key' => 'social-facebook']);
+    $this->assertDatabaseMissing('site_settings', ['setting_key' => 'social-whatsapp']);
+    $this->assertDatabaseHas('site_settings', [
+        'setting_key' => 'social-instagram',
+        'value' => $links['instagram'],
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('aria-label="MediSphere on Facebook"', false)
+        ->assertDontSee('aria-label="MediSphere on WhatsApp"', false)
+        ->assertSee('aria-label="MediSphere on Instagram"', false);
+});
+
+it('rejects social media links that are not valid http or https urls', function () {
+    $this->actingAs(User::factory()->create(['is_admin' => true]))
+        ->put(route('admin.site-appearance.update'), [
+            'social_facebook' => 'javascript:alert(1)',
+            'social_x' => 'not-a-url',
+            'social_youtube' => 'ftp://youtube.com/medisphere',
+        ])
+        ->assertSessionHasErrors(['social_facebook', 'social_x', 'social_youtube']);
+
+    $this->assertDatabaseCount('site_settings', 0);
 });

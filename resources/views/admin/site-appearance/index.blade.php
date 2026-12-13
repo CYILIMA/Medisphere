@@ -7,10 +7,12 @@
         <aside class="admin-sidebar">
             <a class="admin-brand" href="{{ route('home') }}"><span class="admin-brand-mark">+</span><span>medi<strong>sphere</strong></span></a>
             <span class="admin-side-label">Workspace</span>
-            <a class="admin-side-link" href="{{ route('admin.medicines.index') }}"><span aria-hidden="true">▤</span> Medicine library</a>
-            <a class="admin-side-link is-active" href="{{ route('admin.site-appearance.index') }}"><span aria-hidden="true">◉</span> Site appearance</a>
-            <a class="admin-side-link" href="{{ route('admin.ora-training.index') }}"><span aria-hidden="true">✦</span> ORA training</a>
-            <a class="admin-side-link" href="{{ route('medicines.index') }}"><span aria-hidden="true">↗</span> View public library</a>
+            <nav class="admin-navigation" aria-label="Workspace">
+                <a class="admin-side-link" href="{{ route('admin.medicines.index') }}"><span aria-hidden="true">▤</span> Medicine library</a>
+                <a class="admin-side-link is-active" href="{{ route('admin.site-appearance.index') }}"><span aria-hidden="true">◉</span> Site appearance</a>
+                <a class="admin-side-link" href="{{ route('admin.ora-training.index') }}"><span aria-hidden="true">✦</span> ORA training</a>
+                <a class="admin-side-link" href="{{ route('medicines.index') }}"><span aria-hidden="true">↗</span> View public library</a>
+            </nav>
             <div class="admin-side-bottom">
                 <span class="admin-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
                 <span class="admin-user"><strong>{{ auth()->user()->name }}</strong><small>Administrator</small></span>
@@ -24,7 +26,7 @@
             <header class="admin-topbar"><span>Website settings</span><a href="{{ route('home') }}">Open website ↗</a></header>
             <section class="admin-content admin-editor-content">
                 <div class="admin-page-heading">
-                    <div><span class="admin-eyebrow">MEDISPHERE / APPEARANCE</span><h1>Site appearance</h1><p>Manage your website logo and the images shown on specialty and service pages.</p></div>
+                    <div><span class="admin-eyebrow">MEDISPHERE / APPEARANCE</span><h1>Site appearance</h1><p>Manage your website logo, social links and the images shown on specialty and service pages.</p></div>
                 </div>
 
                 @if (session('status'))
@@ -59,7 +61,27 @@
                         </div>
                     </section>
                     <section class="admin-editor-section">
-                        <div class="admin-editor-section-heading"><span>02</span><div><h2>Homepage hero image</h2><p>Shown in the large image area at the top of the homepage. Leave empty to keep the current image.</p></div></div>
+                        <div class="admin-editor-section-heading"><span>02</span><div><h2>ORA assistant avatar</h2><p>Shown beside ORA’s name in the chat window and on the chat launcher. Leave empty to keep the current image.</p></div></div>
+                        <div class="admin-field-grid">
+                            <div class="admin-field admin-field-full">
+                                <label for="ora_avatar">ORA avatar image</label>
+                                <label class="admin-upload" for="ora_avatar">
+                                    <input id="ora_avatar" name="ora_avatar" type="file" accept="image/jpeg,image/png,image/webp" data-image-preview="ora-avatar">
+                                    <span class="admin-upload-icon" aria-hidden="true">↑</span>
+                                    <strong>Choose an ORA avatar</strong>
+                                    <small>JPG, PNG or WebP. Minimum 96 × 96 px, up to 2 MB.</small>
+                                    @if ($oraAvatarPath)
+                                        <img src="{{ asset('storage/'.$oraAvatarPath) }}" alt="Current ORA avatar" data-preview-image="ora-avatar">
+                                    @else
+                                        <img alt="Selected ORA avatar preview" hidden data-preview-image="ora-avatar">
+                                    @endif
+                                </label>
+                                @error('ora_avatar')<small class="admin-error">{{ $message }}</small>@enderror
+                            </div>
+                        </div>
+                    </section>
+                    <section class="admin-editor-section">
+                        <div class="admin-editor-section-heading"><span>03</span><div><h2>Homepage hero image</h2><p>Shown in the large image area at the top of the homepage. Leave empty to keep the current image.</p></div></div>
                         <div class="admin-field-grid">
                             <div class="admin-field admin-field-full">
                                 <label for="home_hero">Homepage hero image</label>
@@ -79,7 +101,7 @@
                         </div>
                     </section>
                     <section class="admin-editor-section">
-                        <div class="admin-editor-section-heading"><span>03</span><div><h2>Medicine specialty images</h2><p>These images replace the illustrated artwork on each specialty page.</p></div></div>
+                        <div class="admin-editor-section-heading"><span>04</span><div><h2>Medicine specialty images</h2><p>These images replace the illustrated artwork on each specialty page.</p></div></div>
                         <div class="admin-specialty-assets">
                             @foreach ($specialties as $slug => $specialty)
                                 <div class="admin-field">
@@ -101,7 +123,7 @@
                         </div>
                     </section>
                     <section class="admin-editor-section">
-                        <div class="admin-editor-section-heading"><span>04</span><div><h2>Care service images</h2><p>These images replace the illustrated artwork on each service page.</p></div></div>
+                        <div class="admin-editor-section-heading"><span>05</span><div><h2>Care service images</h2><p>These images replace the illustrated artwork on each service page.</p></div></div>
                         <div class="admin-specialty-assets">
                             @foreach ($services as $slug => $service)
                                 <div class="admin-field">
@@ -118,6 +140,18 @@
                                         @endif
                                     </label>
                                     @error('service_images.'.$slug)<small class="admin-error">{{ $message }}</small>@enderror
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
+                    <section class="admin-editor-section">
+                        <div class="admin-editor-section-heading"><span>06</span><div><h2>Social media links</h2><p>Paste the full profile link for each network. Icons with a link appear in the website footer; empty fields hide the icon.</p></div></div>
+                        <div class="admin-field-grid">
+                            @foreach ($socialLinkFields as $slug => $social)
+                                <div class="admin-field">
+                                    <label for="social_{{ $slug }}">{{ $social['label'] }}</label>
+                                    <input id="social_{{ $slug }}" name="social_{{ $slug }}" type="url" inputmode="url" maxlength="255" value="{{ old('social_'.$slug, $socialLinkValues[$slug] ?? '') }}" placeholder="{{ $social['placeholder'] }}">
+                                    @error('social_'.$slug)<small class="admin-error">{{ $message }}</small>@enderror
                                 </div>
                             @endforeach
                         </div>

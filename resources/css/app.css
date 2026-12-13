@@ -26,7 +26,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 100px; }
-body { margin: 0; min-width: 320px; }
+body { margin: 0; }
 body, button, a { font-family: var(--font-sans); }
 a { color: inherit; text-decoration: none; }
 button { color: inherit; }
@@ -41,13 +41,17 @@ img { display: block; max-width: 100%; }
 .ora-trigger:hover { background: var(--green-dark); transform: translateY(-2px); }
 .ora-trigger:focus-visible, .ora-close:focus-visible, .ora-form :focus-visible { outline: 3px solid #cfdb9c; outline-offset: 3px; }
 .ora-trigger-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--green-dark); background: #dcebcf; font-size: 15px; }
-.ora-panel { width: min(370px, calc(100vw - 32px)); overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 20px 54px rgb(35 51 47 / 22%); }
+.ora-trigger-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.ora-panel { width: min(370px, calc(100vw - 32px)); max-height: calc(100dvh - 100px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 20px 54px rgb(35 51 47 / 22%); }
+.ora-panel[hidden] { display: none; }
 .ora-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 17px; color: #fff; background: var(--green-dark); }
+.ora-profile { display: flex; align-items: center; gap: 10px; }
+.ora-avatar { width: 42px; height: 42px; border: 1px solid rgb(255 255 255 / 28%); border-radius: 50%; object-fit: cover; }
 .ora-name, .ora-status { display: block; }
 .ora-name { font-family: Georgia, 'Times New Roman', serif; font-size: 20px; letter-spacing: .08em; }
 .ora-status { margin-top: 2px; color: rgb(255 255 255 / 76%); font-size: 10px; }
 .ora-close { width: 30px; height: 30px; border: 0; border-radius: 50%; color: #fff; background: rgb(255 255 255 / 14%); font-size: 23px; line-height: 1; cursor: pointer; }
-.ora-messages { max-height: 300px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; padding: 16px; background: #fbfcf9; }
+.ora-messages { min-height: 0; max-height: 300px; display: flex; flex: 1; flex-direction: column; gap: 9px; overflow-y: auto; padding: 16px; background: #fbfcf9; }
 .ora-message { width: fit-content; max-width: 88%; margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 12px; line-height: 1.55; }
 .ora-message-assistant { align-self: start; border-bottom-left-radius: 3px; color: #3d5149; background: #e8f0e9; }
 .ora-message-user { align-self: end; border-bottom-right-radius: 3px; color: #fff; background: var(--green); }
@@ -223,6 +227,11 @@ img { display: block; max-width: 100%; }
 .brand-light .brand-name span { color: #bbd0b9; }
 .footer-brand { max-width: 310px; }
 .footer-brand > p { max-width: 275px; margin: 17px 0 0; color: #b7c5bc; font-size: 11px; line-height: 1.8; }
+.footer-social { display: flex; flex-wrap: wrap; gap: 9px; margin: 20px 0 0; padding: 0; list-style: none; }
+.footer-social a { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / 18%); border-radius: 50%; color: #cbd8ce; transition: color .2s ease, background .2s ease, border-color .2s ease; }
+.footer-social a:hover { border-color: #ecf1ea; color: #1d3832; background: #ecf1ea; }
+.footer-social a:focus-visible { outline: 2px solid #e9eee9; outline-offset: 2px; }
+.footer-social svg { width: 15px; height: 15px; }
 .footer-links { display: flex; gap: clamp(55px, 10vw, 145px); }
 .footer-links h2 { margin: 5px 0 15px; color: #fff; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .footer-links a { display: block; margin: 10px 0; color: #bac8bf; font-size: 10px; }
@@ -377,6 +386,7 @@ img { display: block; max-width: 100%; }
 .admin-brand strong { color: #64836d; font-weight: 400; }
 .admin-brand-mark { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid #9bb09b; border-radius: 50%; color: #52775d; font-size: 24px; line-height: 1; }
 .admin-side-label { margin: 48px 8px 10px; color: #8a958c; font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.admin-navigation { display: flex; flex-direction: column; }
 .admin-side-link { min-height: 41px; display: flex; align-items: center; gap: 11px; padding: 0 10px; color: #69766d; font-size: 11px; }
 .admin-side-link > span { width: 18px; color: #829287; font-size: 14px; text-align: center; }
 .admin-side-link:hover, .admin-side-link.is-active { color: #315d49; background: #edf3ed; }
@@ -506,9 +516,14 @@ img { display: block; max-width: 100%; }
     .admin-frame { display: block; }
     .admin-specialty-assets { grid-template-columns: 1fr; }
     .ora-training-card { grid-template-columns: 1fr; }
-    .admin-sidebar { position: static; width: 100%; height: auto; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 12px 16px; border-right: 0; border-bottom: 1px solid #e1e6e1; }
-    .admin-side-label, .admin-side-bottom { display: none; }
-    .admin-side-link { grid-column: 1 / -1; min-height: 35px; }
+    .admin-sidebar { position: static; width: 100%; height: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 12px 16px 0; border-right: 0; border-bottom: 1px solid #e1e6e1; }
+    .admin-side-label { display: none; }
+    .admin-side-bottom { display: flex; grid-column: 2; grid-row: 1; gap: 6px; margin-top: 0; padding: 0; border-top: 0; }
+    .admin-side-bottom .admin-user { display: none; }
+    .admin-navigation { min-width: 0; grid-column: 1 / -1; display: flex; flex-direction: row; gap: 4px; overflow-x: auto; padding-block: 10px; scrollbar-width: thin; }
+    .admin-side-link { flex: 0 0 auto; min-height: 35px; padding-inline: 9px; border-radius: 4px; white-space: nowrap; }
+    .admin-sidebar > .admin-side-link { grid-column: 1 / -1; }
+    .admin-sidebar > .admin-side-link { grid-column: 1 / -1; }
     .admin-topbar { height: 48px; padding-inline: 16px; }
     .admin-content { padding: 28px 16px 44px; }
     .admin-page-heading { align-items: flex-start; flex-direction: column; gap: 15px; }
